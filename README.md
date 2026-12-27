@@ -1033,6 +1033,11 @@ sessions, add the corresponding line to your own shell configuration. Generating
 a script does not edit shell configuration or install anything. Keep `dkit` on
 PATH while using completion.
 
+Use Tab to complete channel types in `channels`, OAuth2 scopes in `scopes`,
+locale codes in `locales`, and user flags in `flags --names`. For
+`scheduled-events`, complete the group first, then a value in that group.
+For example, `dkit scheduled-events status AC` completes to `ACTIVE`.
+
 Completion offers registered subcommands and flags, permission names after
 `perms --names`, positional intent names, and scopes after `invite --scopes`.
 It also supports permission names after `invite --perms`, comma-separated name

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from typing import Any
 
+from dkit.commands.scheduled_events import groups
 from dkit.core import data
 from dkit.core.errors import UsageError
 from dkit.core.output import Printer
@@ -78,6 +79,22 @@ def candidates(words: list[str]) -> list[str]:
         names = [entry["name"] for entry in data.load("permissions")["permissions"]]
     elif command == "intents" and not current.startswith("-"):
         names = [entry["name"] for entry in data.load("intents")["intents"]]
+    elif command == "flags" and previous == "--names":
+        names = [entry["name"] for entry in data.load("user_flags")["user_flags"]]
+    elif not current.startswith("-") and not prefix:
+        if command == "channels":
+            names = [entry["name"] for entry in data.load("channel_types")["channel_types"]]
+        elif command == "scopes":
+            names = [entry["name"] for entry in data.load("oauth2")["scopes"]]
+        elif command == "locales":
+            names = [entry["code"] for entry in data.load("locales")["locales"]]
+        elif command == "scheduled-events":
+            events = groups()
+            group = previous.casefold()
+            if group in events:
+                names = [entry["name"] for entry in events[group]["values"]]
+            else:
+                names = list(events)
 
     if names is not None:
         leading, comma, fragment = current.rpartition(",")
