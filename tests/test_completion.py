@@ -60,7 +60,7 @@ def test_helper_output_and_json(cli):
     assert "GUILD_MESSAGES" in payload["candidates"]
 
 
-@pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+@pytest.mark.parametrize("shell", ["bash", "zsh", "fish", "powershell"])
 def test_script_stdout_and_json(cli, shell):
     result = cli("completion", shell)
     assert result.exit_code == 0
@@ -69,12 +69,25 @@ def test_script_stdout_and_json(cli, shell):
     assert cli("--json", "completion", shell).json["script"] == result.stdout
 
 
+def test_powershell_registration(cli, capsys):
+    script = cli("completion", "powershell").stdout
+    assert "Register-ArgumentCompleter -Native -CommandName dkit" in script
+    with pytest.raises(SystemExit) as help_exit:
+        cli("completion", "--help")
+    assert help_exit.value.code == 0
+    assert "powershell" in capsys.readouterr().out
+    assert cli("completion", "powershell", "--json").json["script"] == script
+
+
 def test_missing_shell_is_usage_error(cli):
+    with pytest.raises(SystemExit) as unknown:
+        cli("completion", "unknown")
+    assert unknown.value.code == 2
     assert cli("completion").exit_code == 2
     assert cli("completion", "bash", "--complete", "perms").exit_code == 2
 
 
-@pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
+@pytest.mark.parametrize("shell", ["bash", "zsh", "fish", "pwsh"])
 @pytest.mark.parametrize(
     ("words", "expected"),
     [
@@ -95,10 +108,18 @@ def test_generated_shell_calls_real_helper(cli, tmp_path, shell, words, expected
     executable = shutil.which(shell)
     if executable is None:
         pytest.skip(f"{shell} unavailable")
-    script = tmp_path / "completion.sh"
-    script.write_text(cli("completion", shell).stdout)
+    script = tmp_path / ("completion.ps1" if shell == "pwsh" else "completion.sh")
+    script.write_text(cli("completion", "powershell" if shell == "pwsh" else shell).stdout)
     shell_words = shlex.join(words)
-    if shell == "bash":
+    if shell == "pwsh":
+        harness = (
+            ". $env:DKIT_SCRIPT; "
+            "$line = $env:DKIT_LINE; "
+            "$result = TabExpansion2 $line $line.Length; "
+            "$before = $line.Substring(0, $result.ReplacementIndex); "
+            "$result.CompletionMatches | ForEach-Object { $before + $_.CompletionText }"
+        )
+    elif shell == "bash":
         harness = (
             'source "$1"; '
             f"COMP_WORDS=({shell_words}); "
@@ -133,8 +154,14 @@ def test_generated_shell_calls_real_helper(cli, tmp_path, shell, words, expected
             "XDG_CACHE_HOME": str(tmp_path / "cache"),
         }
     )
+    if shell == "pwsh":
+        env.update(DKIT_SCRIPT=str(script), DKIT_LINE=" ".join(words))
+        expected = " ".join([*words[:-1], expected])
+        args = [executable, "-NoProfile", "-NonInteractive", "-Command", harness]
+    else:
+        args = [executable, "-c", harness, "test", str(script)]
     result = subprocess.run(
-        [executable, "-c", harness, "test", str(script)],
+        args,
         env=env,
         capture_output=True,
         text=True,

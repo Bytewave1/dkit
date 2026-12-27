@@ -1028,6 +1028,15 @@ source <(dkit completion zsh)
 dkit completion fish | source
 ```
 
+```powershell
+# PowerShell
+. ([scriptblock]::Create((dkit completion powershell | Out-String)))
+```
+
+In Windows PowerShell 5.1, type the first letter of a long option before
+pressing Tab (for example, `dkit perms --n`). With just `--`, that shell
+can skip the native completer.
+
 These commands enable completion for the current shell only. To keep it between
 sessions, add the corresponding line to your own shell configuration. Generating
 a script does not edit shell configuration or install anything. Keep `dkit` on

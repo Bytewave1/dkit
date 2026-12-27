@@ -10,7 +10,7 @@ from dkit.core.errors import UsageError
 from dkit.core.output import Printer
 from dkit.core.registry import Command
 
-SHELLS = ("bash", "zsh", "fish")
+SHELLS = ("bash", "zsh", "fish", "powershell")
 SCRIPTS = {
     "bash": """_dkit_complete() {
     local candidate
@@ -35,6 +35,33 @@ compdef _dkit_complete dkit
     command dkit completion --complete -- $words[2..-1] "$current"
 end
 complete -c dkit -f -a '(__dkit_complete)'
+""",
+    "powershell": """Register-ArgumentCompleter -Native -CommandName dkit -ScriptBlock {
+    param($wordToComplete, $commandAst, $cursorPosition)
+    $words = @()
+    $prefix = ''
+    foreach ($element in $commandAst.CommandElements | Select-Object -Skip 1) {
+        $span = $element.Extent
+        if ($span.StartOffset -ge $cursorPosition) { break }
+        if ($span.EndOffset -ge $cursorPosition) {
+            # PowerShell may replace only the fragment after a comma.
+            $length = $cursorPosition - $span.StartOffset - $wordToComplete.Length
+            if ($length -gt 0) { $prefix = $span.Text.Substring(0, $length) }
+            break
+        }
+        $words += $span.Text
+    }
+    $wordToComplete = $prefix + $wordToComplete
+    # Legacy native argument passing drops empty strings after a trailing space.
+    if (!$wordToComplete -and ($PSVersionTable.PSVersion -lt [version]'7.3' -or
+            $PSNativeCommandArgumentPassing -eq 'Legacy')) {
+        $wordToComplete = '""'
+    }
+    dkit completion --complete '--' @words $wordToComplete | ForEach-Object {
+        $text = $_.Substring($prefix.Length)
+        [System.Management.Automation.CompletionResult]::new($text, $_, 'ParameterValue', $_)
+    }
+}
 """,
 }
 
@@ -115,5 +142,5 @@ COMMAND = Command(
     help="print an offline shell completion script",
     add_arguments=add_arguments,
     run=run,
-    epilog="examples:\n  dkit completion bash\n  dkit completion zsh\n  dkit completion fish\n",
+    epilog="examples:\n" + "".join(f"  dkit completion {shell}\n" for shell in SHELLS),
 )
