@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Complete values for `channels`, `scopes`, `locales`, `flags --names` and
+  `scheduled-events` (#87).
+
 - Add GitHub issue forms and a pull request template (#37).
 
 - `dkit scheduled-events` - look up Discord guild scheduled event entity types,

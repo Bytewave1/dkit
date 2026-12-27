@@ -24,6 +24,15 @@ from dkit.commands.completion import candidates
         (["perms", "--names", "=", "SEND_MESSAGES_IN"], "SEND_MESSAGES_IN_THREADS"),
         (["perms", "--names", "VIEW_CHANNEL,SEND_M"], "VIEW_CHANNEL,SEND_MESSAGES"),
         (["intents", "GUILDS,GUILD_M"], "GUILDS,GUILD_MESSAGES"),
+        (["channels", ""], "GUILD_TEXT"),
+        (["channels", "--j"], "--json"),
+        (["scopes", "iden"], "identify"),
+        (["locales", "en-U"], "en-US"),
+        (["flags", "--names", ""], "STAFF"),
+        (["flags", "--names=STAFF,VERIFIED_B"], "--names=STAFF,VERIFIED_BOT"),
+        (["scheduled-events", "entity", "ST"], "STAGE_INSTANCE"),
+        (["scheduled-events", "privacy", ""], "GUILD_ONLY"),
+        (["scheduled-events", "STATUS", "AC"], "ACTIVE"),
         (["invite", "--scopes", "applications.comm"], "applications.commands"),
         (["invite", "--scopes=bot,applications.comm"], "--scopes=bot,applications.commands"),
         (["invite", "--perms", "SEND_M"], "SEND_MESSAGES"),
@@ -32,6 +41,17 @@ from dkit.commands.completion import candidates
 )
 def test_candidate_context(words, expected):
     assert expected in candidates(words)
+
+
+def test_lookup_prefix_and_event_groups():
+    assert candidates(["channels", "GUILD_F"]) == ["GUILD_FORUM"]
+    assert set(candidates(["scheduled-events", ""])) == {"entity", "privacy", "status"}
+    assert set(candidates(["scheduled-events", "status", ""])) == {
+        "SCHEDULED",
+        "ACTIVE",
+        "COMPLETED",
+        "CANCELED",
+    }
 
 
 def test_no_match_and_hidden_protocol():
