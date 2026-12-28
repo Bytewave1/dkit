@@ -20,6 +20,10 @@ trustworthy answers.
 
 ## Getting set up
 
+When changing JSON output, update the [command reference](docs/json-output.md).
+Keep each example below its list of top-level fields. The test suite runs
+those commands and compares the keys and types with the list.
+
 ```console
 git clone https://github.com/Bytewave1/dkit
 cd dkit

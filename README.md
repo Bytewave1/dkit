@@ -45,7 +45,7 @@ command instead, and it does so:
 - **Dependency-free.** Standard library only, so `pip install dkit-cli` pulls in
   nothing else and nothing breaks next year.
 - **Scriptable.** `--json` on any command gives you machine-readable output
-  with stable keys, and exit codes you can branch on.
+  with [stable keys by command](docs/json-output.md), and exit codes you can branch on.
 - **Correct about big numbers.** Permissions already exceed 32 bits and are
   approaching 64. `dkit` uses Python's arbitrary-precision integers throughout
   and emits permission values as JSON *strings*, exactly as the Discord API
