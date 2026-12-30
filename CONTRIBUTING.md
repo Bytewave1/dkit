@@ -63,7 +63,8 @@ dkit/
 │  │  ├─ guild_levels.py          look up Discord guild configuration levels
 │  │  ├─ scopes.py                look up Discord OAuth2 scopes
 │  │  ├─ snowflake.py             decode snowflake IDs, or build one from a date
-│  │  └─ timestamp.py             format a timestamp as a Discord <t:...> tag
+│  │  ├─ timestamp.py             format a timestamp as a Discord <t:...> tag
+│  │  └─ webhooks.py              look up Discord webhook object types
 │  ├─ core/                       shared building blocks
 │  │  ├─ __init__.py              shared building blocks used by every command
 │  │  ├─ bits.py                  Flag / FlagSet - the shared bitfield engine
@@ -85,7 +86,8 @@ dkit/
 │     ├─ guild_levels.json           guild configuration level enums and descriptions
 │     ├─ snowflake.json           Discord epoch and snowflake bit layout
 │     ├─ timestamp_styles.json    <t:...> timestamp styles and examples
-│     └─ user_flags.json          user flags (profile badges)
+│     ├─ user_flags.json          user flags (profile badges)
+│     └─ webhook_types.json       Discord webhook object types
 ├─ tests/                         pytest suite, one test module per command
 ├─ docs/                          extra documentation
 │  └─ ISSUES.md                   good-first-issue write-ups
@@ -215,8 +217,9 @@ the output.
 | `intents.json` | `developers/events/gateway.mdx` → "List of Intents" |
 | `snowflake.json` | `developers/reference.mdx` → "Snowflakes" |
 | `oauth2.json` | `developers/topics/oauth2.mdx` → "OAuth2 Scopes" |
+| `webhook_types.json` | `developers/resources/webhook.mdx` → "Webhook Types" |
 
-All four live in [`discord/discord-api-docs`](https://github.com/discord/discord-api-docs),
+These files live in [`discord/discord-api-docs`](https://github.com/discord/discord-api-docs),
 which is the authoritative, diffable source. The rendered pages at
 <https://discord.com/developers/docs> show the same tables.
 

@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/discord/discord-api-docs/blob/main/developers/resources/webhook.mdx",
+  "source_rendered": "https://discord.com/developers/docs/resources/webhook#webhook-object-webhook-types",
+  "last_verified": "2026-12-29",
+  "webhook_types": [
+    {
+      "value": 1,
+      "name": "Incoming",
+      "description": "Incoming Webhooks can post messages to channels with a generated token"
+    },
+    {
+      "value": 2,
+      "name": "Channel Follower",
+      "description": "Channel Follower Webhooks are internal webhooks used with Channel Following to post new messages into channels"
+    },
+    {
+      "value": 3,
+      "name": "Application",
+      "description": "Application webhooks are webhooks used with Interactions"
+    }
+  ]
+}
