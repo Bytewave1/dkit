@@ -23,6 +23,7 @@ from dkit.commands import (
     scopes,
     snowflake,
     timestamp,
+    webhooks,
 )
 from dkit.core.registry import Command
 
@@ -43,6 +44,7 @@ COMMANDS: tuple[Command, ...] = (
     scheduled_events.COMMAND,
     components.COMMAND,
     guild_levels.COMMAND,
+    webhooks.COMMAND,
 )
 
 __all__ = ["COMMANDS"]

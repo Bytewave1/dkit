@@ -733,6 +733,17 @@ OAuth2 scopes matching 'voice' (3)
 An unknown scope name gets the same "did you mean" help as the other commands,
 and `dkit --json scopes` returns the full dataset entries with provenance.
 
+### `dkit webhooks` — Discord webhook object types
+
+Look up numeric values and names, list every type or search the documented table offline.
+These are webhook objects, not outgoing webhook events.
+
+```sh
+dkit webhooks 1
+dkit webhooks Application
+dkit --json webhooks --search token
+```
+
 ### `dkit guild-levels` — look up guild configuration levels
 
 Look up Discord guild verification, default notification, explicit content
